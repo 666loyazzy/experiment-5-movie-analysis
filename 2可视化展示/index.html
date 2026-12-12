@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MovieLens · 电影评分分析与推荐</title>
+<style>
+:root{--ink:#172e36;--muted:#52696e;--rule:#dce4e3;--sea:#097c76;--accent:#e16a38;--light:#f1f5f4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--light);font-variant-numeric:tabular-nums}
+header{background:#132e34;color:white}
+.wrap{width:min(1140px,94%);margin:auto}
+nav,.line,.brand,.tools,.head{display:flex;align-items:center}
+nav,.head{justify-content:space-between;gap:12px}
+nav{min-height:72px}
+.brand{gap:11px;font-size:19px;font-weight:650;letter-spacing:.3px}
+.brand svg{width:34px;height:34px}
+.brand small{font-size:15px;font-weight:400;border-left:1px solid #668088;padding-left:14px;color:#e3f1ee}
+.tools{gap:8px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--rule);background:white;border-radius:6px;min-height:36px;padding:5px 12px;cursor:pointer}
+button:hover,button:focus-visible,select:hover{border-color:var(--sea);color:var(--sea)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ec994c}
+nav button{border:none;background:transparent;color:#bed2d2;font-weight:600;white-space:nowrap}
+nav button:hover,nav button:focus-visible{color:white}
+nav button[aria-selected=true]{background:#315357;color:#fff}
+main{padding:22px 0 4px}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:1px}
+h2{font-size:18px}
+small,.note{font-size:14px;color:var(--muted)}
+.metric{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 0;margin-top:16px;background:#fff;border-radius:12px;border:1px solid var(--rule)}
+.metric div{padding-left:12%;display:grid;gap:1px;border-left:1px solid var(--rule)}
+.metric div:first-child{border:0}
+.metric b{font-size:32px;line-height:1.24;letter-spacing:-1px}
+.metric div:last-child b{color:var(--sea)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+article{background:white;border:1px solid var(--rule);border-radius:12px;padding:18px 21px;min-width:0}
+.chart{width:100%;display:block;margin-top:12px;overflow:visible}
+.chart text{font-size:13px;fill:var(--muted)}
+.chart .value{font-weight:650;fill:var(--ink);font-size:12px}
+.chart .gridline{stroke:var(--rule);stroke-dasharray:4 4}
+.chart g:hover rect{fill:var(--accent)}
+.chart circle:hover{r:6px}
+#tip{position:fixed;pointer-events:none;background:#132e34;color:white;padding:6px 10px;font-size:14px;border-radius:6px;z-index:3}
+.tags{display:grid;gap:10px;margin-top:15px}
+.tag{display:grid;grid-template-columns:54px auto 54px;align-items:center;gap:9px}
+.track{height:11px;background:#edf2f2;border-radius:3px;overflow:hidden}
+.track div{height:100%;background:var(--sea);border-radius:3px}
+.tag b{text-align:right;font-size:15px}
+.link{color:var(--sea);padding:0 2px;min-height:26px;border:0;font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{padding:10px 6px;text-align:left;border-top:1px solid #e6eceb}
+th{color:var(--muted);font-size:14px;font-weight:500;background:#f6f9f8;white-space:nowrap}
+td:first-child,th:first-child{width:48px;text-align:center;color:var(--muted)}
+td:nth-child(2){font-weight:600;overflow-wrap:anywhere}
+td:last-child,th:last-child,td.num,th.num{text-align:right;white-space:nowrap}
+td:last-child{color:var(--sea);font-weight:700}
+#preview td,#preview th{padding:8px 5px}
+#preview td:first-child,#preview th:first-child{width:32px}
+#preview td:nth-child(2){line-height:1.3;font-size:14px}
+.panel{margin-top:16px}
+.panel td,.panel th{padding:13px 12px}
+.panel td:nth-child(2){max-width:45vw}
+.panel .note{padding-top:12px;border-top:1px solid var(--rule)}
+.panel tr:hover td{background:#f4f9f8}
+#profile{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#profile b{display:block;color:var(--sea);font-size:22px}
+#user{width:90px;font-size:18px;font-weight:600;cursor:text}
+.score{display:inline-block;width:85px;background:#d5ebea;height:8px;margin-right:12px;border-radius:2px;vertical-align:middle}
+.score i{display:block;background:#147d77;height:100%;border-radius:2px}
+.genre{color:var(--muted);font-size:14px}
+footer{font-size:13px;padding:16px 0 20px;color:var(--muted)}
+a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:940px){.wrap{width:95%}.grid{gap:10px}article{padding:14px}.metric b{font-size:28px}.brand small{display:none}.score{width:40px}.panel td,.panel th{padding:10px 7px}.chart text{font-size:15px}.chart .value{font-size:13px}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{width:92%}nav{padding:12px 0;flex-wrap:wrap;gap:8px}.head{flex-wrap:wrap}.metric{grid-template-columns:repeat(2,1fr);gap:15px 0}.metric div:nth-child(3){border:0}.metric b{font-size:25px}nav button{padding:6px 9px;font-size:14px}#profile{gap:10px}.panel td,.panel th{padding:10px 5px;font-size:14px}.score{display:none}.genre{font-size:13px}td:first-child,th:first-child{width:26px}h1{font-size:22px}.panel td:nth-child(2){max-width:37vw}.chart .value{font-size:12px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#8ce0c6"/><path d="M7 26V15h5v11zm8 0V8h5v18zm8 0V12h5v14z" fill="#143239"/></svg>MovieLens<small>电影评分分析与推荐</small></div>
+<div class="tools" aria-label="页面"><button data-page="overview" aria-selected="true">数据概览</button><button data-page="popular">热门电影</button><button data-page="personal">个性化推荐</button></div>
+</nav></header>
+<main class="wrap">
+<article id="open" hidden><h2>载入分析结果</h2><p>选择Spark生成的result.json文件。</p><input type="file" id="file" accept=".json"><p id="error" role="alert"></p></article>
+<section id="overview" hidden>
+<div class="head"><h1>电影评分概览</h1><span id="period" class="note"></span></div>
+<div class="metric" id="totals"></div>
+<div class="grid">
+<article><div class="head"><h2>评分分布</h2><small>各分值的评分次数</small></div><div id="ratings"></div></article>
+<article><div class="head"><h2>年度评分量</h2><small>按评分时间统计</small></div><div id="years"></div></article>
+<article><div class="head"><h2>电影类型分布</h2><button class="link" id="allGenres" aria-expanded="false">全部类型 ↓</button></div><div class="tags" id="genres"></div></article>
+<article><div class="head"><h2>评分次数最多的电影</h2><button class="link" data-page="popular">查看前15名 →</button></div><div id="preview"></div></article>
+</div></section>
+<section id="popular" hidden><div class="head"><h1>热门电影</h1><select id="sort" aria-label="热门电影排序"><option value="count">按评分次数排序</option><option value="average">按平均分排序</option></select></div>
+<article class="panel"><div class="head"><h2>评分次数前15名</h2><small>排名范围固定为评分次数最多的15部电影</small></div><div id="list"></div></article></section>
+<section id="personal" hidden>
+<div class="head"><h1>个性化推荐</h1><div class="tools"><label for="user">用户编号</label><input type="number" id="user" value="1" min="1" step="1"><button id="show">查看</button><button id="next">下一位</button></div></div>
+<article class="panel"><div id="profile"></div><div id="items"></div><div class="note">ALS推荐分用于排列候选电影，数值可以超过5。已排除该用户评过的电影和重复片名。</div></article>
+</section>
+</main>
+<footer class="wrap">数据来源　<a href="https://grouplens.org/datasets/movielens/latest/">GroupLens · MovieLens Latest Small</a>　<a href="https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html#usage-license">数据使用许可</a></footer>
+<div id="tip" hidden></div>
+<script id="results" type="application/json"></script>
+<script>
+const $=id=>document.getElementById(id)
+const num=v=>v.toLocaleString('en-US')
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const chinese={Drama:'剧情',Comedy:'喜剧',Thriller:'惊悚',Action:'动作',Romance:'爱情',Adventure:'冒险',Crime:'犯罪','Sci-Fi':'科幻',Horror:'恐怖',Fantasy:'奇幻',Children:'儿童',Animation:'动画',Mystery:'悬疑',Documentary:'纪录片',Musical:'歌舞',War:'战争',Western:'西部',IMAX:'IMAX','Film-Noir':'黑色电影'}
+const types=m=>m.genres.map(g=>chinese[g]||esc(g)).join('、')||'未标注'
+let data
+function go(id){
+ if(!data)return
+ for(const tab of document.querySelectorAll('nav button')) tab.setAttribute('aria-selected',tab.dataset.page===id)
+ for(const s of document.querySelectorAll('main section'))s.hidden=s.id!==id
+ window.scrollTo(0,0)
+}
+for(const btn of document.querySelectorAll('[data-page]'))btn.onclick=()=>go(btn.dataset.page)
+function svg(label,body){
+  return `<svg class="chart" role="img" aria-label="${label}" viewBox="0 0 510 205">${body}</svg>`
+}
+function charts(){
+ const max=Math.ceil(Math.max(...data.ratingCounts.map(d=>d.count))/5000)*5000
+ const grid=[0,1,2,3].map(i=>`<path class="gridline" d="M0 ${174-i*50}H510"/>`).join('')
+ $('ratings').innerHTML=svg('单次评分分值与评分次数',grid+data.ratingCounts.map((d,i)=>{
+   const x=i*51+25,y=174-d.count*150/max
+   return `<g data-tip="${d.rating.toFixed(1)}分占全部评分的${(100*d.count/data.meta.ratings).toFixed(2)}%"><rect x="${x-16}" y="${y}" width="32" height="${174-y}" rx="3" fill="${d.count===Math.max(...data.ratingCounts.map(s=>s.count))?'#e16a38':'#0d8279'}"/><text class="value" text-anchor="middle" x="${x}" y="${y-7}">${num(d.count)}</text><text text-anchor="middle" x="${x}" y="196">${d.rating.toFixed(1)}</text></g>`
+ }).join(''))
+ const peak=Math.max(...data.years.map(d=>d.count))
+ const scale=Math.ceil(peak/3000)*3000
+ const points=data.years.map((y,i)=>[48+i*441/(data.years.length-1),174-y.count*150/scale])
+ const line=points.map(x=>x.join(',')).join(' ')
+ const ticks=[0,1,2,3].map(i=>`<path class="gridline" d="M48 ${174-i*50}H489"/><text x="41" y="${178-i*50}" text-anchor="end">${num(i*scale/3)}</text>`).join('')
+ const dots=points.map(([x,y],i)=>{
+   const d=data.years[i]
+   return `<g><circle cx="${x}" cy="${y}" r="${d.count===peak?5:3.4}" fill="${d.count===peak?'#e16a38':'#087b73'}" data-tip="${d.year}年 · ${num(d.count)}条"/>${d.count===peak?`<text x="${x}" y="${y-12}" class="value" text-anchor="middle">${d.year}年 ${num(d.count)}</text>`:''}${i%4===0||i===points.length-1?`<text x="${x}" y="196" text-anchor="middle">${d.year}</text>`:''}</g>`
+ }).join('')
+ $('years').innerHTML=svg('各年收到的评分记录数',ticks+`<polygon points="48,174 ${line} 489,174" fill="#d9eeea"/><polyline fill="none" stroke="#087b73" stroke-width="2.6" points="${line}"/>`+dots)
+}
+document.addEventListener('pointermove',e=>{
+ const tip=$('tip'),target=e.target.closest('[data-tip]')
+ tip.hidden=!target
+ if(!target)return
+ tip.textContent=target.dataset.tip
+ tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-10,e.clientX+10))+'px'
+ tip.style.top=Math.max(3,e.clientY-43)+'px'
+})
+function genres(expanded){
+ $('allGenres').textContent=expanded?'收起 ↑':'全部类型 ↓'
+ $('allGenres').setAttribute('aria-expanded',expanded)
+ $('genres').innerHTML=data.genres.slice(0,expanded?data.genres.length:7).map(g=>`<div class="tag"><span>${chinese[g.genre]||esc(g.genre)}</span><div class="track"><div style="width:${100*g.count/data.genres[0].count}%"></div></div><b>${num(g.count)}</b></div>`).join('')
+}
+$('allGenres').onclick=()=>genres($('allGenres').getAttribute('aria-expanded')!=='true')
+function table(headers,rows){
+ return `<table><thead><tr>${headers.map((s,i)=>`<th scope="col" ${s==='次数'?'class="num"':''}>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r}</tr>`).join('')}</tbody></table>`
+}
+function popular(preview){
+ const key=preview?'count':$('sort').value
+ const rows=[...data.popular].sort((a,b)=>b[key]-a[key]).slice(0,preview?5:15)
+ $(preview?'preview':'list').innerHTML=table(['#','电影',...(preview?[]:['类型']),'次数','均分'],rows.map((m,i)=>`<td>${i+1}</td><td>${esc(m.title)}</td>${preview?'':`<td class="genre">${types(m)}</td>`}<td class="num">${m.count}</td><td>${m.average.toFixed(2)}</td>`))
+}
+$('sort').onchange=()=>popular(false)
+let current=0
+function show(i){
+ const user=data.recommendations[i]
+ if(!user){
+   $('user').setCustomValidity(`请输入1至${data.meta.users}之间的用户编号`)
+   $('user').reportValidity()
+   return
+ }
+ current=i
+ $('user').setCustomValidity('')
+ $('user').value=user.userId
+ $('profile').innerHTML=`<b>用户 ${user.userId}</b><span>已评分 ${num(user.count)} 部</span><span>推荐 ${user.items.length} 部</span>`
+ const limit=Math.max(...user.items.map(m=>m.score))
+ $('items').innerHTML=table(['#','推荐电影','类型','ALS推荐分'],user.items.map((m,j)=>`<td>${j+1}</td><td>${esc(m.title)}</td><td class="genre">${types(m)}</td><td><span class="score"><i style="width:${100*m.score/limit}%"></i></span>${m.score.toFixed(2)}</td>`))
+}
+$('show').onclick=()=>show(data.recommendations.findIndex(r=>r.userId===$('user').valueAsNumber))
+$('next').onclick=()=>show((current+1)%data.recommendations.length)
+$('user').oninput=()=>$('user').setCustomValidity('')
+$('user').onkeydown=e=>{if(e.key==='Enter')$('show').click()}
+function render(d){
+ data=d
+ $('period').textContent=`${d.years[0].year}—${d.years.at(-1).year}年 · MovieLens Latest Small`
+ $('totals').innerHTML=[['电影总数',num(d.meta.movies)],['评分用户',num(d.meta.users)],['评分记录',num(d.meta.ratings)],['平均评分',d.meta.average.toFixed(2)]].map(([name,val])=>`<div><small>${name}</small><b>${val}</b></div>`).join('')
+ charts()
+ genres(false)
+ popular(true)
+ popular(false)
+ $('user').max=d.meta.users
+ show(0)
+ $('open').hidden=true
+ go('overview')
+}
+$('file').onchange=async e=>{
+ const f=e.target.files[0]
+ if(!f)return
+ try{render(JSON.parse(await f.text()))}catch{$('error').textContent='文件格式不符，请选择分析程序生成的result.json。'}
+}
+const saved=$('results').textContent.trim()
+if(saved)render(JSON.parse(saved))
+else if(location.protocol==='file:')$('open').hidden=false
+else fetch('result.json').then(r=>r.json()).then(render).catch(()=>{$('open').hidden=false})
+</script>
+</body>
+</html>
+
