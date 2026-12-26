@@ -1,201 +1,422 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MovieLens · 电影评分分析与推荐</title>
+<title>MovieLens 电影馆</title>
 <style>
-:root{--ink:#172e36;--muted:#52696e;--rule:#dce4e3;--sea:#097c76;--accent:#e16a38;--light:#f1f5f4}
+:root{--paper:#fbfbf7;--ink:#122e29;--pine:#126650;--rust:#c8411e;--line:#d5ded8;--gray:#50655f;--serif:Georgia,"STZhongsong","Songti SC","Noto Serif CJK SC",serif;--sans:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;background:var(--light);font-variant-numeric:tabular-nums}
-header{background:#132e34;color:white}
-.wrap{width:min(1140px,94%);margin:auto}
-nav,.line,.brand,.tools,.head{display:flex;align-items:center}
-nav,.head{justify-content:space-between;gap:12px}
-nav{min-height:72px}
-.brand{gap:11px;font-size:19px;font-weight:650;letter-spacing:.3px}
-.brand svg{width:34px;height:34px}
-.brand small{font-size:15px;font-weight:400;border-left:1px solid #668088;padding-left:14px;color:#e3f1ee}
-.tools{gap:8px}
-button,select,input{font:inherit;color:inherit;border:1px solid var(--rule);background:white;border-radius:6px;min-height:36px;padding:5px 12px;cursor:pointer}
-button:hover,button:focus-visible,select:hover{border-color:var(--sea);color:var(--sea)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ec994c}
-nav button{border:none;background:transparent;color:#bed2d2;font-weight:600;white-space:nowrap}
-nav button:hover,nav button:focus-visible{color:white}
-nav button[aria-selected=true]{background:#315357;color:#fff}
-main{padding:22px 0 4px}
-h1,h2,p{margin:0}
-h1{font-size:25px;letter-spacing:1px}
-h2{font-size:18px}
-small,.note{font-size:14px;color:var(--muted)}
-.metric{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 0;margin-top:16px;background:#fff;border-radius:12px;border:1px solid var(--rule)}
-.metric div{padding-left:12%;display:grid;gap:1px;border-left:1px solid var(--rule)}
-.metric div:first-child{border:0}
-.metric b{font-size:32px;line-height:1.24;letter-spacing:-1px}
-.metric div:last-child b{color:var(--sea)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-article{background:white;border:1px solid var(--rule);border-radius:12px;padding:18px 21px;min-width:0}
-.chart{width:100%;display:block;margin-top:12px;overflow:visible}
-.chart text{font-size:13px;fill:var(--muted)}
-.chart .value{font-weight:650;fill:var(--ink);font-size:12px}
-.chart .gridline{stroke:var(--rule);stroke-dasharray:4 4}
-.chart g:hover rect{fill:var(--accent)}
-.chart circle:hover{r:6px}
-#tip{position:fixed;pointer-events:none;background:#132e34;color:white;padding:6px 10px;font-size:14px;border-radius:6px;z-index:3}
-.tags{display:grid;gap:10px;margin-top:15px}
-.tag{display:grid;grid-template-columns:54px auto 54px;align-items:center;gap:9px}
-.track{height:11px;background:#edf2f2;border-radius:3px;overflow:hidden}
-.track div{height:100%;background:var(--sea);border-radius:3px}
-.tag b{text-align:right;font-size:15px}
-.link{color:var(--sea);padding:0 2px;min-height:26px;border:0;font-weight:600}
-table{width:100%;border-collapse:collapse;margin-top:14px}
-th,td{padding:10px 6px;text-align:left;border-top:1px solid #e6eceb}
-th{color:var(--muted);font-size:14px;font-weight:500;background:#f6f9f8;white-space:nowrap}
-td:first-child,th:first-child{width:48px;text-align:center;color:var(--muted)}
-td:nth-child(2){font-weight:600;overflow-wrap:anywhere}
-td:last-child,th:last-child,td.num,th.num{text-align:right;white-space:nowrap}
-td:last-child{color:var(--sea);font-weight:700}
-#preview td,#preview th{padding:8px 5px}
-#preview td:first-child,#preview th:first-child{width:32px}
-#preview td:nth-child(2){line-height:1.3;font-size:14px}
-.panel{margin-top:16px}
-.panel td,.panel th{padding:13px 12px}
-.panel td:nth-child(2){max-width:45vw}
-.panel .note{padding-top:12px;border-top:1px solid var(--rule)}
-.panel tr:hover td{background:#f4f9f8}
-#profile{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-#profile b{display:block;color:var(--sea);font-size:22px}
-#user{width:90px;font-size:18px;font-weight:600;cursor:text}
-.score{display:inline-block;width:85px;background:#d5ebea;height:8px;margin-right:12px;border-radius:2px;vertical-align:middle}
-.score i{display:block;background:#147d77;height:100%;border-radius:2px}
-.genre{color:var(--muted);font-size:14px}
-footer{font-size:13px;padding:16px 0 20px;color:var(--muted)}
-a{color:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+h1,h2,p,dl,dd,ol,figure{margin:0}
+a,button,input{color:inherit;font:inherit}
+a{text-decoration:none}
+button{background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #ec7d3c;outline-offset:3px}
 [hidden]{display:none!important}
-@media(max-width:940px){.wrap{width:95%}.grid{gap:10px}article{padding:14px}.metric b{font-size:28px}.brand small{display:none}.score{width:40px}.panel td,.panel th{padding:10px 7px}.chart text{font-size:15px}.chart .value{font-size:13px}}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{width:92%}nav{padding:12px 0;flex-wrap:wrap;gap:8px}.head{flex-wrap:wrap}.metric{grid-template-columns:repeat(2,1fr);gap:15px 0}.metric div:nth-child(3){border:0}.metric b{font-size:25px}nav button{padding:6px 9px;font-size:14px}#profile{gap:10px}.panel td,.panel th{padding:10px 5px;font-size:14px}.score{display:none}.genre{font-size:13px}td:first-child,th:first-child{width:26px}h1{font-size:22px}.panel td:nth-child(2){max-width:37vw}.chart .value{font-size:12px}}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+.top,.logo,.links,.meta,.heading,.control,.sort,.switch,.foot,.pick,.rankhead,.numbers,.rankline{display:flex;align-items:center}
+.top,.heading,.foot,.rankhead,.rankline{justify-content:space-between}
+.top{height:79px;gap:32px}
+.logo{gap:10px;white-space:nowrap;font:700 30px/1 Georgia,serif;letter-spacing:-1.7px}
+.logo svg{width:43px;height:36px}
+.links{gap:clamp(24px,4vw,54px);margin-left:auto;height:100%}
+.links button{position:relative;font-weight:600;height:100%;font-size:16px;color:var(--gray)}
+.links button[aria-current],.links button:hover,.link:hover,.foot a:hover{color:var(--rust)}
+.links button[aria-current]:after{content:"";position:absolute;left:calc(50% - 10px);bottom:14px;background:currentColor;height:3px;width:20px}
+.upload{height:32px;width:48px;border-left:1px solid var(--line);display:grid;justify-content:end;align-items:center}
+.upload:hover{color:var(--rust)}
+.cover{position:relative;width:100%;max-width:100%;isolation:isolate;overflow:hidden;border-radius:9px;min-height:224px;aspect-ratio:4.07;background:#b4dad4}
+.cover>svg{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.cover[data-film="1"]{color:#fff7d9;background:#2b4562}
+.cover[data-film="2"]{color:#4b1714;background:#f8b751}
+.feature{position:absolute;top:48%;left:5.1%;transform:translateY(-50%);max-width:54%}
+.feature h1{font:700 clamp(42px,5.2vw,73px)/1.22 var(--serif);letter-spacing:.045em}
+.feature .en{font:italic clamp(21px,2.25vw,33px)/1.25 Georgia,serif;margin:5px 0 16px}
+.meta{gap:15px;font-size:16px;font-weight:600}
+.meta i{display:inline-block;height:14px;border-right:1px solid;opacity:.44}
+.meta b{font-size:20px}
+.star{display:inline-block;margin-right:4px;color:var(--rust);font-size:.95em}
+.cover[data-film="1"] .star{color:#ffbf66}
+.switch{gap:8px;position:absolute;bottom:20px;right:22px}
+.round,.control button{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--paper);transition:background .18s,color .18s}
+.round{color:var(--ink)}
+.round:hover,.control button:hover,.primary{background:var(--ink);color:var(--paper)}
+.round svg,.control svg{height:19px;width:19px}
+.numbers{justify-content:space-between;padding:24px 1.5% 26px;border-bottom:1px solid var(--line);gap:20px}
+.numbers div{display:flex;gap:10px;align-items:baseline;white-space:nowrap}
+.numbers dt{order:2;color:var(--gray);font-size:16px}
+.numbers dd{font:600 clamp(27px,3.1vw,40px)/1.2 Georgia,serif;letter-spacing:-1.2px}
+.graphs,.browse{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding-block:26px 24px}
+.graphs{border-bottom:1px solid var(--line)}
+.graphs article,.browse article{min-width:0}
+h2{font:700 clamp(21px,2.2vw,26px)/1.4 var(--serif);letter-spacing:.02em}
+.range{font:17px Georgia,serif;color:var(--gray)}
+.chart{display:block;width:100%;margin-top:16px;overflow:visible}
+.chart text{fill:var(--gray);font:15px var(--sans)}
+.chart .val{font-size:14px;font-weight:600;fill:var(--ink)}
+.chart .peak{fill:var(--rust);font-weight:700}
+.guide{stroke:#d8e2dc;stroke-dasharray:3 5}
+.chart g[tabindex]{cursor:crosshair}
+.chart g:hover rect,.chart g:focus-visible rect{fill:var(--rust)}
+.chart circle{transition:r .12s}
+.chart g:hover circle,.chart g:focus-visible circle{r:6px}
+#tip{position:fixed;inset:auto;pointer-events:none;z-index:8;padding:7px 12px;border-radius:5px;font-size:15px;color:white;background:#11382f}
+.link{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--pine);font-weight:600}
+.link svg{width:16px;height:16px}
+.browse:has(.wide) {grid-template-columns:1fr;gap:30px}
+#genres{display:grid;margin-top:17px;gap:11px}
+.wide #genres{grid-template-rows:repeat(10,auto);grid-auto-flow:column;grid-template-columns:1fr 1fr;column-gap:6%}
+.tag{display:grid;align-items:center;grid-template-columns:68px 1fr 58px;gap:10px}
+.tag b{text-align:right;font-size:16px;font-weight:600}
+.track{background:#e3ece5;height:11px;overflow:hidden;border-radius:2px}
+.track i{height:100%;display:block;background:var(--pine)}
+.tag:first-child i{background:#d55c32}
+#preview{list-style:none;padding:0;margin-top:11px}
+.rankline{gap:15px;min-height:48px;border-bottom:1px solid var(--line)}
+.rankline:last-child{border-bottom:0}
+.rankline strong{font:700 21px Georgia,serif;color:var(--pine)}
+.rankline span{font-size:17px;font-weight:600}
+.rankline em{margin-left:auto;font-size:15px;color:var(--gray);font-style:normal}
+.rankline b{min-width:54px;text-align:right;font-size:16px}
+.rankhead{padding:26px 0 22px;gap:20px;border-top:1px solid var(--line)}
+.rankhead h1,.empty h1{font:700 clamp(30px,3.5vw,43px)/1.25 var(--serif)}
+.rankhead h1 i{color:var(--rust);font-style:italic;font-family:Georgia,serif;margin-left:10px;font-weight:500}
+.sort{gap:20px}
+.sort button{padding:6px 1px;color:var(--gray);border-bottom:2px solid transparent}
+.sort button[aria-pressed=true]{border-color:currentColor;color:var(--rust);font-weight:700}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{font-size:15px;font-weight:500;white-space:nowrap;background:#e6ede7;color:#2e5147}
+th,td{padding:10px 15px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{width:6%;text-align:center}
+td:first-child{font:italic 21px Georgia,serif;color:var(--gray)}
+tbody tr:nth-child(-n+3) td:first-child{color:var(--rust);font-weight:600}
+td.title{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+td.title em{color:var(--gray);margin-left:8px;font:400 15px/1.4 var(--sans)}#items td.title em{margin-left:3px;white-space:nowrap}#show{width:auto;border:0;border-radius:5px;padding:0 12px;font-size:15px;font-weight:600;background:var(--pine);color:#fff}#show:hover{background:var(--ink)}
+td.tags{font-size:15px;color:var(--gray)}
+td.num,th.num{text-align:right;white-space:nowrap;width:10%}
+td.score{font-weight:700;font-size:19px;color:var(--pine)}
+tbody tr:hover{background:#edf3ec}
+.pick{gap:18px}
+.pick b{font-size:16px;font-weight:500;color:var(--gray)}
+.control{gap:10px}
+.control button{border:1px solid #bbcac1;background:none}
+.control label{color:var(--gray)}
+.control input{background:none;border:0;border-bottom:2px solid var(--ink);width:65px;appearance:textfield;padding:0;text-align:center;font-weight:700;font-size:20px;border-radius:0}
+.control input::-webkit-inner-spin-button,.control input::-webkit-outer-spin-button{-webkit-appearance:none}
+#items td{padding-block:16px}
+#items td.title{font:600 19px/1.35 var(--serif);max-width:48vw}
+#items td.tags{max-width:24vw}
+.foot{padding:23px 0 28px;color:var(--gray);font-size:15px;gap:15px}
+
+.empty{border-top:1px solid var(--line);min-height:55vh;display:grid;place-content:center;justify-items:center;gap:24px}
+.primary{padding:10px 26px;border-radius:6px;font-weight:600}
+#error{color:var(--rust)}
+@media(max-width:990px){
+ .top{height:68px;gap:20px}.logo{font-size:27px}.links button{font-size:15px}.links button[aria-current]:after{bottom:10px}
+ .feature h1{font-size:49px}.meta{font-size:15px;gap:12px}
+ .graphs,.browse{gap:4%}.numbers{gap:12px}.numbers div{gap:7px}.numbers dt{font-size:15px}
+ .rankhead{padding-block:19px}.rankhead h1{font-size:32px}.sort{gap:14px}
+ .pick{gap:13px}.control{gap:7px}.control button{width:32px;height:32px}
+ th,td{padding:9px 7px}td.title em{margin-left:7px}td.tags{font-size:14px}
+ #items td.title{font-size:18px}#items td{padding-block:13px}
+}
+@media(max-width:740px){
+ .wrap{width:92%}.top{gap:0;height:60px;justify-content:space-between}.logo{font-size:22px;gap:5px;letter-spacing:-1.3px}.logo svg{width:29px}
+ .links{margin-left:0;gap:16px}.upload{width:24px;border:0}.upload svg{width:20px}
+ .cover{aspect-ratio:auto;min-height:0;height:clamp(174px,43vw,240px)}.feature{top:12%;left:5%;max-width:59%;transform:none}
+ .feature h1{font-size:clamp(26px,6.6vw,42px)}.feature .en{font-size:clamp(15px,3.5vw,23px);margin:4px 0 10px}.meta{font-size:14px;gap:8px}.meta b{font-size:16px}
+ .switch{bottom:8%;left:5%;right:auto;gap:6px}.round{width:31px;height:31px}.numbers{display:grid;grid-template-columns:1fr 1fr;row-gap:14px;padding-block:18px}
+ .numbers div{justify-content:flex-start;gap:8px}.numbers dd{font-size:26px}.numbers dt{font-size:14px}
+ .graphs,.browse{grid-template-columns:1fr;gap:24px;padding-block:20px}.wide #genres{grid-template-rows:none;grid-template-columns:1fr;grid-auto-flow:row}
+ .rankhead{align-items:start;flex-direction:column;gap:12px;padding-block:16px}
+ .rankhead h1{font-size:29px}.control{width:100%;justify-content:flex-end;gap:12px}.pick{width:100%;justify-content:space-between}.pick b{font-size:15px}
+ .sort{gap:23px}.sort button{font-size:15px;padding:3px 0}
+ td.title em,#items td.title em{display:block;margin-left:0;font-size:14px}th,td,#items td{padding:10px 5px}
+ td:first-child,th:first-child{width:29px}td:first-child{font-size:17px}
+ td.title,#items td.title{font-size:16px;max-width:none}td.score{font-size:16px}td.num,th.num{width:56px}
+ td.tags,th.tags{display:none}.mobileTags{display:block;color:var(--gray);font:400 14px/1.4 var(--sans);margin-top:4px}
+ .foot{font-size:14px;gap:10px}.chart text{font-size:17px}.chart .val{font-size:14px}.rankline{gap:10px}
+}
+@media(min-width:741px){.mobileTags{display:none}}
+@media(max-width:500px){
+ .links{gap:12px}.links button{font-size:14px}.links span{display:none}
+ .cover>svg.art{width:119%;left:-14%}.feature .en{line-height:1.1;margin-bottom:7px}.meta{gap:6px;font-size:13px}.meta b{font-size:15px}.chart .val{font-size:15px}.numbers{column-gap:16px}.numbers div{padding:0;flex-direction:column;gap:2px}.numbers dd{font-size:24px}
+ .logo{font-size:22px}.rankline span{font-size:16px}.rankline em{font-size:14px}
+}
+@media(max-width:360px){.links{gap:9px}.logo svg{display:none}.control{gap:7px}#items th.num{font-size:13px}.feature{max-width:62%}.feature h1{font-size:23px}.feature .en{font-size:14px}.meta{gap:6px;font-size:13px}.numbers dd{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><nav class="wrap">
-<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#8ce0c6"/><path d="M7 26V15h5v11zm8 0V8h5v18zm8 0V12h5v14z" fill="#143239"/></svg>MovieLens<small>电影评分分析与推荐</small></div>
-<div class="tools" aria-label="页面"><button data-page="overview" aria-selected="true">数据概览</button><button data-page="popular">热门电影</button><button data-page="personal">个性化推荐</button></div>
-</nav></header>
+<header class="wrap top">
+<button class="logo" data-page="overview" aria-label="MovieLens首页"><svg viewBox="0 0 44 36" aria-hidden="true"><path fill="#125c49" d="M0 33 7 3h9l5 13L32 3h10l-6 30H25l3-14-10 12-5-12-3 14Z"/><path fill="#e05a2c" d="M1 3h4L3 11H0zM37 33l2-8h5l-2 8z"/></svg>MovieLens</button>
+<nav class="links" aria-label="电影馆"><button data-page="overview" aria-current="page"><span>影库</span>概览</button><button data-page="popular"><span>热门</span>榜单</button><button data-page="personal"><span>推荐</span>片单</button></nav>
+<button class="upload" title="打开评分数据" aria-label="打开评分数据" id="upload"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M3 18.5V5a1 1 0 0 1 1-1h5l2.5 3H19a1 1 0 0 1 1 1v3M3 19l3-8h16l-3 8H3Z"/></svg></button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</header>
 <main class="wrap">
-<article id="open" hidden><h2>载入分析结果</h2><p>选择Spark生成的result.json文件。</p><input type="file" id="file" accept=".json"><p id="error" role="alert"></p></article>
+<section id="open" class="empty" hidden><h1>MovieLens 电影馆</h1><button class="primary" id="choose">打开 result.json</button></section>
+<p id="error" role="alert"></p>
 <section id="overview" hidden>
-<div class="head"><h1>电影评分概览</h1><span id="period" class="note"></span></div>
-<div class="metric" id="totals"></div>
-<div class="grid">
-<article><div class="head"><h2>评分分布</h2><small>各分值的评分次数</small></div><div id="ratings"></div></article>
-<article><div class="head"><h2>年度评分量</h2><small>按评分时间统计</small></div><div id="years"></div></article>
-<article><div class="head"><h2>电影类型分布</h2><button class="link" id="allGenres" aria-expanded="false">全部类型 ↓</button></div><div class="tags" id="genres"></div></article>
-<article><div class="head"><h2>评分次数最多的电影</h2><button class="link" data-page="popular">查看前15名 →</button></div><div id="preview"></div></article>
-</div></section>
-<section id="popular" hidden><div class="head"><h1>热门电影</h1><select id="sort" aria-label="热门电影排序"><option value="count">按评分次数排序</option><option value="average">按平均分排序</option></select></div>
-<article class="panel"><div class="head"><h2>评分次数前15名</h2><small>排名范围固定为评分次数最多的15部电影</small></div><div id="list"></div></article></section>
+<div class="cover" id="cover">
+<div class="feature" id="feature" aria-live="polite"></div>
+<div class="switch"><button class="round" id="back" aria-label="上一部"></button><button class="round" id="forward" aria-label="下一部"></button></div>
+</div>
+<dl id="totals" class="numbers"></dl>
+<div class="graphs">
+<article><h2>评分分布</h2><div id="ratings"></div></article>
+<article><div class="heading"><h2>年度评分量</h2><span id="period" class="range"></span></div><div id="years"></div></article>
+</div>
+<div class="browse">
+<article id="typeBlock"><div class="heading"><h2>电影类型</h2><button class="link" id="allGenres" aria-expanded="false"></button></div><div id="genres"></div></article>
+<article id="shortlist"><div class="heading"><h2>热门电影</h2><button class="link" id="more" data-page="popular">完整榜单</button></div><ol id="preview"></ol></article>
+</div>
+</section>
+<section id="popular" hidden>
+<div class="rankhead"><h1>热门电影<i>Top 15</i></h1><div class="sort"><button data-sort="count" aria-pressed="true">评分次数</button><button data-sort="average" aria-pressed="false">平均分</button></div></div>
+<div id="list"></div>
+</section>
 <section id="personal" hidden>
-<div class="head"><h1>个性化推荐</h1><div class="tools"><label for="user">用户编号</label><input type="number" id="user" value="1" min="1" step="1"><button id="show">查看</button><button id="next">下一位</button></div></div>
-<article class="panel"><div id="profile"></div><div id="items"></div><div class="note">ALS推荐分用于排列候选电影，数值可以超过5。已排除该用户评过的电影和重复片名。</div></article>
+<div class="rankhead"><div class="pick"><h1>推荐片单</h1><b id="profile"></b></div>
+<form class="control" id="selectUser"><button type="button" id="prev" aria-label="上一位用户"></button><label for="user">用户</label><input id="user" type="number" required step="1" min="1" inputmode="numeric"><button type="submit" id="show" aria-label="查看片单">查看</button><button type="button" id="next" aria-label="下一位用户"></button></form></div>
+<div id="items" aria-live="polite"></div>
 </section>
 </main>
-<footer class="wrap">数据来源　<a href="https://grouplens.org/datasets/movielens/latest/">GroupLens · MovieLens Latest Small</a>　<a href="https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html#usage-license">数据使用许可</a></footer>
-<div id="tip" hidden></div>
+<footer class="wrap foot"><a href="https://grouplens.org/datasets/movielens/latest/">GroupLens</a><a href="https://files.grouplens.org/datasets/movielens/ml-latest-small-README.html#usage-license">数据许可</a></footer>
+<div id="tip" role="tooltip" hidden></div>
 <script id="results" type="application/json"></script>
 <script>
+
+
 const $=id=>document.getElementById(id)
 const num=v=>v.toLocaleString('en-US')
-const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const chinese={Drama:'剧情',Comedy:'喜剧',Thriller:'惊悚',Action:'动作',Romance:'爱情',Adventure:'冒险',Crime:'犯罪','Sci-Fi':'科幻',Horror:'恐怖',Fantasy:'奇幻',Children:'儿童',Animation:'动画',Mystery:'悬疑',Documentary:'纪录片',Musical:'歌舞',War:'战争',Western:'西部',IMAX:'IMAX','Film-Noir':'黑色电影'}
-const types=m=>m.genres.map(g=>chinese[g]||esc(g)).join('、')||'未标注'
-let data
+const types=m=>m.genres.map(g=>Object.hasOwn(chinese,g)?chinese[g]:esc(g)).join('、')||'未标注'
+const titles={
+ "Forrest Gump (1994)":"阿甘正传",
+ "Shawshank Redemption, The (1994)":"肖申克的救赎",
+ "Pulp Fiction (1994)":"低俗小说",
+ "Silence of the Lambs, The (1991)":"沉默的羔羊",
+ "Matrix, The (1999)":"黑客帝国",
+ "Star Wars: Episode IV - A New Hope (1977)":"星球大战4：新希望",
+ "Jurassic Park (1993)":"侏罗纪公园",
+ "Braveheart (1995)":"勇敢的心",
+ "Terminator 2: Judgment Day (1991)":"终结者2：审判日",
+ "Schindler's List (1993)":"辛德勒的名单",
+ "Fight Club (1999)":"搏击俱乐部",
+ "Toy Story (1995)":"玩具总动员",
+ "Star Wars: Episode V - The Empire Strikes Back (1980)":"星球大战5：帝国反击战",
+ "Usual Suspects, The (1995)":"非常嫌疑犯",
+ "American Beauty (1999)":"美国丽人"
+}
+let data,current=0,film=0
+const arrow=(d='M4 12h16m-7-7 7 7-7 7')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`
+$('prev').innerHTML=$('back').innerHTML=arrow('M15 5l-7 7 7 7')
+$('next').innerHTML=$('forward').innerHTML=arrow('M9 5l7 7-7 7')
+
+$('more').innerHTML+=arrow()
 function go(id){
  if(!data)return
- for(const tab of document.querySelectorAll('nav button')) tab.setAttribute('aria-selected',tab.dataset.page===id)
+ for(const tab of document.querySelectorAll('nav button')){
+  if(tab.dataset.page===id)tab.setAttribute('aria-current','page')
+  else tab.removeAttribute('aria-current')
+ }
  for(const s of document.querySelectorAll('main section'))s.hidden=s.id!==id
+ $('tip').hidden=true
  window.scrollTo(0,0)
 }
 for(const btn of document.querySelectorAll('[data-page]'))btn.onclick=()=>go(btn.dataset.page)
+function filmName(m){
+ const a=m.title.match(/^(.*) \((\d{4})\)$/)
+ const en=(a?a[1]:m.title).replace(/^(.*), The$/,'The $1')
+ const name=Object.hasOwn(titles,m.title)?titles[m.title]:en
+ return {name:esc(name),en:esc(en),year:a?a[2]:''}
+}
+function feature(i){
+ film=(i+3)%3
+ const m=data.popular[film],{name,en,year}=filmName(m)
+ const art=Object.keys(titles).indexOf(m.title)
+ $('cover').dataset.film=art
+ $('cover').querySelector('svg.art')?.remove()
+ if(art>=0&&art<3)$('cover').insertAdjacentHTML('afterbegin',poster(art))
+ $('feature').innerHTML=`<h1>${name}</h1><div class="en" lang="en">${en}</div><div class="meta"><b><span class="star">★</span>${m.average.toFixed(2)}</b><i></i>${year}<i></i>${num(m.count)}次评分</div>`
+}
+$('back').onclick=()=>feature(film-1)
+$('forward').onclick=()=>feature(film+1)
+function poster(film){
+ let seed=1955
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+ const path=(d,color,attr='')=>`<path d="${d}" fill="${color}" ${attr}/>`
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+ const stroke=(d,c,w=1)=>path(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round"`)
+ const grad=(name,a,b)=>`<linearGradient id="${name}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
+ const sky=[['#78bdc8','#fff2cc'],['#09213b','#7a9baf'],['#f1804d','#ffdf8c']][film]
+ const wash=['#d4e8dc','#102a42','#fbd28b'][film]
+ const cloud=(x,y,w)=>`<g transform="translate(${x},${y}) scale(${w})">${path('M0 0q20-10 54-9Q75-45 124-28Q158-97 231-52Q263-36 265-21Q309-31 335-8L403 0Z','#fff7df')}</g>`
+ const bush=(x,y,r,c)=>dot(x,y,r,c)+repeat(21,()=>{const a=rand()*6.28;return dot(Math.round(x+Math.sin(a)*r),Math.round(y+Math.cos(a)*r),Math.round(r*(.09+rand()*.3)),c)})
+ let s=path('M0 0h1200v295H0Z','url(#sky)')
+ if(film===0){
+  s+=cloud(480,124,.82)+cloud(765,103,1.1)+cloud(279,183,.5)
+  s+=path('M0 211Q228 201 415 162T650 155Q766 114 851 156T1123 134L1200 192V295H0Z','#7bafa0')
+  s+=path('M0 219Q355 198 448 184T673 181Q788 156 910 172L1200 121V295H0Z','#477f6f')
+  s+=repeat(62,i=>dot(i*20,179+Math.round(9*Math.sin(i*.24)),8+Math.round(rand()*12),'#477f6f'))
+  s+=path('M0 225Q528 165 753 193T1200 160V295H0Z','#abd07b')
+  s+=path('M0 277Q425 139 810 224T1200 205V295H0Z','#789d56')
+  s+=path('M0 286Q296 224 700 230T1200 206V295H0Z','#ebce95')
+  s+=path('M0 292Q644 226 966 267L1200 206V295H0Z','#f7dca7')
+  s+=path('M1200 246L1160 238Q1100 212 1095 86Q989 49 955 11L979 5Q1042 41 1090 37L1080 0H1200Z','#243f33')
+  s+=path('M1200 193Q1059 183 973 227L1200 295Z','#395e3f')
+  s+=repeat(13,i=>bush(978+21*i,209-i*3,10+Math.round(rand()*15),i%3?'#285942':'#61834a'))
+  s+=stroke('M1113 102Q1048 35 870 43M974 49L885 7M1131 62L1045 13','#204333',12)
+  s+=repeat(16,i=>bush(745+32*i,-13+Math.round(Math.sin(i*1.3)*16),22+Math.round(rand()*37),'#4e854e'))
+  s+=repeat(10,i=>bush(881+36*i,Math.round(29+30*Math.sin(i*1.02)),Math.round(16+rand()*27),'#194d3a'))
+  s+=repeat(8,i=>bush(1000+35*i,8+Math.round(rand()*18),Math.round(37+rand()*22),'#103a30'))
+  s+=path('M461 295L749 244L1039 236L1072 251L751 295Z','#bf965f')
+  s+=path('M445 295L780 251H1029L770 295Z','#d7ac74')
+  s+=`<g transform="translate(725 139) skewY(-2)">`
+  for(const x of [29,236]){
+   s+=stroke(`M${x-13} -1l10 62q4 19 -13 43M${x+3} 105l21 -3M${x+17} 103l-4 -38h-28`,'#172c28',7)
+   s+=stroke(`M${x-9} 94q10-30 24-1`,'#172c28',4)
+  }
+  s+=repeat(4,i=>`<g transform="translate(${i*2} ${i*13})">${path('M0 0h260l2 10H2Z','#81442b')}${stroke('M1 1h258','#f8b96f',2)}${stroke('M4 8h255','#542e26',2)}${dot(17,5,1.5,'#32221c')}${dot(239,5,1.5,'#32221c')}</g>`)
+  s+=path('M8 54h262l17 12H24Z','#ab673a')+path('M24 66h263v9H24Z','#4e3022')
+  s+=repeat(3,i=>stroke(`M${9+i*7} ${54+i*5}h260`,'#f7b76b',1.6))
+  s+=`<g transform="translate(174 28)">`+stroke('M29 2v-8h19v8','#562e23',4)+path('M0 1h70l8 3v33H7L0 32Z','#51271f')+path('M7 4h70v32H7Z','#aa562d')+path('M0 1h70l8 3H7Z','#f6b662')+path('M18 1h6l5 3v33h-6V4ZM50 1h6l5 3v33h-6V4Z','#60301f')+path('M23 14h6v6h-6ZM55 14h6v6h-6Z','#f3cb81')+`</g></g>`
+  s+=path('M0 287Q256 231 507 270L783 295H0ZM747 295Q1025 226 1200 239V295Z','#396943')
+  s+=repeat(148,i=>{let x=785+Math.round(rand()*415),y=297-Math.round((x-785)*.12);return path(`M${x} ${y}l${Math.round(rand()*20)-12} -${Math.round(rand()*17)+3}l9 25Z`,i%3?'#2a5637':'#72984e')})
+  s+=`<g transform="translate(568 116) rotate(-29)">`+path('M0 6Q41-41 107-5Q70-10 50 2L44-3L46 3L16 8Z','#fffef1')+path('M0 6Q44-15 107-5Q86 5 58 9L62 4L53 10Q20 15 0 6','#ecf4e9')+stroke('M-28 23Q25-16 107-5','#fffef8',2.7)+`</g>`
+ }else if(film===1){
+  s+=dot(786,97,48,'#ffe5a6')
+  s+=path('M0 239L642 157L772 196L1102 143L1200 192V295H0Z','#334960')
+  s+=path('M0 244L725 210L836 217L1200 183V295H0Z','#162737')
+  s+=path('M1037 77L473 108L494 250Z','#ffedc8','opacity=".32"')
+  s+=path('M943 295L999 99H1067L1121 295Z','#0b1d2a')
+  s+=path('M967 50L1029 24L1101 50V61H967ZM978 61H1088V95H978ZM955 92H1110V104H955Z','#10222d')
+  s+=repeat(6,i=>path(`M${984+i*17} 64h12v23h-12Z`,i<4?'#ffce7c':'#947857'))
+  s+=stroke('M1031 0v29M958 94V79h149v13','#0b1d2a',3)
+  s+=path('M600 295V234L884 188V295Z','#0a1b26')+repeat(9,i=>path(`M${625+30*i} ${242-4*i}h8v22h-8Z`,i%3?'#e8b16e':'#425569'))
+  s+=repeat(148,()=>{const x=Math.round(rand()*1200),y=Math.round(rand()*295);return stroke(`M${x} ${y}l-7 14`,'#f2f7ff38')})
+  s+=repeat(7,i=>stroke(`M${667+i*31} ${67+Math.round(30*Math.sin(i))}q7-2 11 5q4-10 13-9`,'#081f2d',2.7))
+ }else{
+  s+=dot(867,120,96,'#ffe99c')+repeat(6,i=>path(`M746 ${134+i*13}h230v${2+i}H746Z`,'#ffa05d'))
+  s+=path('M0 242L618 148L700 189L820 159L902 185L1111 125L1200 178V295H0Z','#b34937')
+  s+=path('M0 295V229L1200 176V295Z','#421f29')
+  const palm=(x,y,scale)=>`<g transform="translate(${x} ${y}) scale(${scale})">`+path('M-3 0Q-12 118 7 190H21Q-6 92 1 0Z','#342028')+repeat(8,i=>path('M0 0Q-34-40-81-3L-57-10L-64-3L-35-10L-42-4Q-13-9 0 0Z','#342028',`transform="rotate(${i*38-57})"`))+`</g>`
+  s+=palm(1059,47,.97)+palm(1156,95,.68)+palm(676,130,.59)
+  s+=path('M618 247L645 201L744 188L801 151L908 146L969 183L1049 199L1058 242Z','#7e2020')
+  s+=path('M751 188L803 151L906 147L969 183Z','#2b1c28')+stroke('M647 201L751 188L803 151L906 147L969 183L1043 197M874 151L879 186M621 240L1057 231','#ffd998',5)
+  s+=path('M639 211L1010 188L1035 199L623 225Z','#db4623')
+  s+=repeat(2,i=>dot(724+i*251,237,34,'#271c25')+dot(724+i*251,237,19,'#dba767')+dot(724+i*251,237,12,'#593231'))
+  s+=stroke('M524 295L1042 266','#f69954',4)
+ }
+ const veil=`<linearGradient id="veil"><stop stop-color="${wash}"/><stop offset=".33" stop-color="${wash}" stop-opacity=".86"/><stop offset=".59" stop-color="${wash}" stop-opacity="0"/></linearGradient>`
+ return `<svg class="art" viewBox="0 0 1200 295" preserveAspectRatio="none" aria-hidden="true"><defs>${grad('sky',...sky)}${veil}<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter></defs>${s}<rect width="1200" height="295" fill="url(#veil)"/><rect width="100%" height="100%" filter="url(#grain)" opacity=".13" style="mix-blend-mode:multiply"/></svg>`
+}
 function svg(label,body){
   return `<svg class="chart" role="img" aria-label="${label}" viewBox="0 0 510 205">${body}</svg>`
 }
 function charts(){
  const max=Math.ceil(Math.max(...data.ratingCounts.map(d=>d.count))/5000)*5000
- const grid=[0,1,2,3].map(i=>`<path class="gridline" d="M0 ${174-i*50}H510"/>`).join('')
+ const grid=[0,1,2,3].map(i=>`<path class="guide" d="M0 ${174-i*50}H510"/>`).join('')
  $('ratings').innerHTML=svg('单次评分分值与评分次数',grid+data.ratingCounts.map((d,i)=>{
    const x=i*51+25,y=174-d.count*150/max
-   return `<g data-tip="${d.rating.toFixed(1)}分占全部评分的${(100*d.count/data.meta.ratings).toFixed(2)}%"><rect x="${x-16}" y="${y}" width="32" height="${174-y}" rx="3" fill="${d.count===Math.max(...data.ratingCounts.map(s=>s.count))?'#e16a38':'#0d8279'}"/><text class="value" text-anchor="middle" x="${x}" y="${y-7}">${num(d.count)}</text><text text-anchor="middle" x="${x}" y="196">${d.rating.toFixed(1)}</text></g>`
+   return `<g tabindex="0" data-tip="${d.rating.toFixed(1)}分 · ${num(d.count)}条 · ${(100*d.count/data.meta.ratings).toFixed(2)}%"><rect x="${x-16}" y="${y}" width="32" height="${174-y}" rx="3" fill="${d.count===Math.max(...data.ratingCounts.map(s=>s.count))?'#d95528':'#19725c'}"/><text class="val" text-anchor="middle" x="${x}" y="${y-7}">${num(d.count)}</text><text text-anchor="middle" x="${x}" y="196">${d.rating.toFixed(1)}</text></g>`
  }).join(''))
  const peak=Math.max(...data.years.map(d=>d.count))
  const scale=Math.ceil(peak/3000)*3000
  const points=data.years.map((y,i)=>[48+i*441/(data.years.length-1),174-y.count*150/scale])
  const line=points.map(x=>x.join(',')).join(' ')
- const ticks=[0,1,2,3].map(i=>`<path class="gridline" d="M48 ${174-i*50}H489"/><text x="41" y="${178-i*50}" text-anchor="end">${num(i*scale/3)}</text>`).join('')
+ const ticks=[0,1,2,3].map(i=>`<path class="guide" d="M48 ${174-i*50}H489"/><text x="41" y="${178-i*50}" text-anchor="end">${num(i*scale/3)}</text>`).join('')
  const dots=points.map(([x,y],i)=>{
    const d=data.years[i]
-   return `<g><circle cx="${x}" cy="${y}" r="${d.count===peak?5:3.4}" fill="${d.count===peak?'#e16a38':'#087b73'}" data-tip="${d.year}年 · ${num(d.count)}条"/>${d.count===peak?`<text x="${x}" y="${y-12}" class="value" text-anchor="middle">${d.year}年 ${num(d.count)}</text>`:''}${i%4===0||i===points.length-1?`<text x="${x}" y="196" text-anchor="middle">${d.year}</text>`:''}</g>`
+   return `<g tabindex="0" data-tip="${d.year}年 · ${num(d.count)}条"><circle cx="${x}" cy="${y}" r="${d.count===peak?5:3.4}" fill="${d.count===peak?'#d95528':'#126650'}"/>${d.count===peak?`<text x="${x}" y="${y-12}" class="val peak" text-anchor="middle">${d.year}年 · ${num(d.count)}</text>`:''}${(i%4===0&&points.length-i>3)||i===points.length-1?`<text x="${x}" y="196" text-anchor="middle">${d.year}</text>`:''}</g>`
  }).join('')
- $('years').innerHTML=svg('各年收到的评分记录数',ticks+`<polygon points="48,174 ${line} 489,174" fill="#d9eeea"/><polyline fill="none" stroke="#087b73" stroke-width="2.6" points="${line}"/>`+dots)
+ $('years').innerHTML=svg('各年收到的评分记录数',ticks+`<polygon points="48,174 ${line} 489,174" fill="#dcece0"/><polyline fill="none" stroke="#126650" stroke-width="2.6" points="${line}"/>`+dots)
 }
-document.addEventListener('pointermove',e=>{
- const tip=$('tip'),target=e.target.closest('[data-tip]')
- tip.hidden=!target
- if(!target)return
- tip.textContent=target.dataset.tip
- tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-10,e.clientX+10))+'px'
- tip.style.top=Math.max(3,e.clientY-43)+'px'
+
+const tip=$('tip')
+function reveal(el,x,y){
+ tip.hidden=!el
+ if(!el)return
+ tip.textContent=el.dataset.tip
+ tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-10,x+10))+'px'
+ tip.style.top=Math.max(3,y-43)+'px'
+}
+document.addEventListener('pointermove',e=>reveal(e.target.closest('[data-tip]'),e.clientX,e.clientY))
+document.addEventListener('focusin',e=>{
+ const box=e.target.getBoundingClientRect()
+ reveal(e.target.closest('[data-tip]'),box.left,box.top)
 })
+for(const event of ['scroll','focusout','pointerleave','keydown'])document.addEventListener(event,()=>tip.hidden=true)
 function genres(expanded){
- $('allGenres').textContent=expanded?'收起 ↑':'全部类型 ↓'
+ $('allGenres').innerHTML=expanded?'收起'+arrow('M5 15l7-7 7 7'):`全部${data.genres.length}类`+arrow('M5 9l7 7 7-7')
  $('allGenres').setAttribute('aria-expanded',expanded)
- $('genres').innerHTML=data.genres.slice(0,expanded?data.genres.length:7).map(g=>`<div class="tag"><span>${chinese[g.genre]||esc(g.genre)}</span><div class="track"><div style="width:${100*g.count/data.genres[0].count}%"></div></div><b>${num(g.count)}</b></div>`).join('')
+ $('typeBlock').classList.toggle('wide',expanded)
+ $('shortlist').hidden=expanded
+ $('genres').innerHTML=data.genres.slice(0,expanded?data.genres.length:7).map(g=>`<div class="tag"><span>${Object.hasOwn(chinese,g.genre)?chinese[g.genre]:esc(g.genre)}</span><div class="track"><i style="width:${100*g.count/data.genres[0].count}%"></i></div><b>${num(g.count)}</b></div>`).join('')
 }
-$('allGenres').onclick=()=>genres($('allGenres').getAttribute('aria-expanded')!=='true')
-function table(headers,rows){
- return `<table><thead><tr>${headers.map((s,i)=>`<th scope="col" ${s==='次数'?'class="num"':''}>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r}</tr>`).join('')}</tbody></table>`
+$('allGenres').onclick=()=>genres($('shortlist').hidden===false)
+const rank=i=>String(i+1).padStart(2,'0')
+function table(rows,personal){
+ const heads=personal?'<th class="num">ALS推荐分</th>':'<th class="num">次数</th><th class="num">均分</th>'
+ const body=rows.map((m,i)=>{
+  const {name,en,year}=filmName(m)
+  const title=personal?esc(m.title).replace(/ (\(\d{4}\))$/," <em>$1</em>"):`${name}<em>${year}</em>`
+  const genre=types(m)
+  const extra=personal?'':`<td class="num">${num(m.count)}</td>`
+  return `<tr><td>${rank(i)}</td><td class="title" title="${en}">${title}<span class="mobileTags">${genre}</span></td><td class="tags">${genre}</td>${extra}<td class="num score">${(personal?m.score:m.average).toFixed(2)}</td></tr>`
+ }).join('')
+ return `<table><thead><tr><th>#</th><th>电影</th><th class="tags">类型</th>${heads}</tr></thead><tbody>${body}</tbody></table>`
 }
-function popular(preview){
- const key=preview?'count':$('sort').value
- const rows=[...data.popular].sort((a,b)=>b[key]-a[key]).slice(0,preview?5:15)
- $(preview?'preview':'list').innerHTML=table(['#','电影',...(preview?[]:['类型']),'次数','均分'],rows.map((m,i)=>`<td>${i+1}</td><td>${esc(m.title)}</td>${preview?'':`<td class="genre">${types(m)}</td>`}<td class="num">${m.count}</td><td>${m.average.toFixed(2)}</td>`))
+function popular(key){
+ for(const btn of document.querySelectorAll('[data-sort]'))btn.setAttribute('aria-pressed',btn.dataset.sort===key)
+ $('list').innerHTML=table([...data.popular].sort((a,b)=>b[key]-a[key]),false)
 }
-$('sort').onchange=()=>popular(false)
-let current=0
+for(const btn of document.querySelectorAll('[data-sort]'))btn.onclick=()=>popular(btn.dataset.sort)
 function show(i){
- const user=data.recommendations[i]
- if(!user){
-   $('user').setCustomValidity(`请输入1至${data.meta.users}之间的用户编号`)
-   $('user').reportValidity()
-   return
- }
- current=i
- $('user').setCustomValidity('')
+ const users=data.recommendations
+ current=(i+users.length)%users.length
+ const user=users[current]
  $('user').value=user.userId
- $('profile').innerHTML=`<b>用户 ${user.userId}</b><span>已评分 ${num(user.count)} 部</span><span>推荐 ${user.items.length} 部</span>`
- const limit=Math.max(...user.items.map(m=>m.score))
- $('items').innerHTML=table(['#','推荐电影','类型','ALS推荐分'],user.items.map((m,j)=>`<td>${j+1}</td><td>${esc(m.title)}</td><td class="genre">${types(m)}</td><td><span class="score"><i style="width:${100*m.score/limit}%"></i></span>${m.score.toFixed(2)}</td>`))
+ $('user').setCustomValidity('')
+ $('profile').textContent=`用户${user.userId} · 已评 ${num(user.count)} 部`
+ $('items').innerHTML=table(user.items,true)
 }
-$('show').onclick=()=>show(data.recommendations.findIndex(r=>r.userId===$('user').valueAsNumber))
-$('next').onclick=()=>show((current+1)%data.recommendations.length)
+$('selectUser').onsubmit=e=>{
+ e.preventDefault()
+ const index=data.recommendations.findIndex(r=>r.userId===$('user').valueAsNumber)
+ if(index===-1){
+  $('user').setCustomValidity('未找到该用户')
+  $('user').reportValidity()
+ }else show(index)
+}
 $('user').oninput=()=>$('user').setCustomValidity('')
-$('user').onkeydown=e=>{if(e.key==='Enter')$('show').click()}
+$('prev').onclick=()=>show(current-1)
+$('next').onclick=()=>show(current+1)
 function render(d){
+ if(!d.meta||!d.recommendations?.length||d.popular?.length!==15||!d.years?.length||!d.genres?.length||!d.ratingCounts?.length)throw Error()
  data=d
- $('period').textContent=`${d.years[0].year}—${d.years.at(-1).year}年 · MovieLens Latest Small`
- $('totals').innerHTML=[['电影总数',num(d.meta.movies)],['评分用户',num(d.meta.users)],['评分记录',num(d.meta.ratings)],['平均评分',d.meta.average.toFixed(2)]].map(([name,val])=>`<div><small>${name}</small><b>${val}</b></div>`).join('')
+ $('error').textContent=''
+ $('period').textContent=`${d.years[0].year}—${d.years.at(-1).year}`
+ $('totals').innerHTML=[['部电影',num(d.meta.movies)],['位用户',num(d.meta.users)],['条评分',num(d.meta.ratings)],['平均分',d.meta.average.toFixed(2)]].map(([name,val])=>`<div><dt>${name}</dt><dd>${val}</dd></div>`).join('')
+ $('preview').innerHTML=d.popular.slice(0,5).map((m,i)=>`<li class="rankline"><strong>${rank(i)}</strong><span>${filmName(m).name}</span><em>${m.count}次</em><b><span class="star">★</span>${m.average.toFixed(2)}</b></li>`).join('')
+ feature(0)
  charts()
  genres(false)
- popular(true)
- popular(false)
+ popular('count')
  $('user').max=d.meta.users
  show(0)
- $('open').hidden=true
  go('overview')
 }
+$('upload').onclick=$('choose').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
  const f=e.target.files[0]
  if(!f)return
- try{render(JSON.parse(await f.text()))}catch{$('error').textContent='文件格式不符，请选择分析程序生成的result.json。'}
+ try{render(JSON.parse(await f.text()))}catch{$('error').textContent='无法读取评分数据，请打开result.json。'}
+ e.target.value=''
 }
 const saved=$('results').textContent.trim()
 if(saved)render(JSON.parse(saved))
@@ -204,4 +425,3 @@ else fetch('result.json').then(r=>r.json()).then(render).catch(()=>{$('open').hi
 </script>
 </body>
 </html>
-
