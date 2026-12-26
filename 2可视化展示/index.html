@@ -458,7 +458,7 @@ function show(i){
  const user=users[current]
  $('user').value=user.userId
  $('user').setCustomValidity('')
- $('profile').textContent=`用户${user.userId} · 已评 ${num(user.count)} 部`
+ $('profile').textContent=`用户${user.userId}已评${num(user.count)}部`
  $('items').innerHTML=table(user.items,true)
  enterRows('personal')
 }
