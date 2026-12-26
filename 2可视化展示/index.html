@@ -15,7 +15,7 @@ button{background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #ec7d3c;outline-offset:3px}
 [hidden]{display:none!important}
 .wrap{width:min(1160px,92%);margin-inline:auto}
-.top,.logo,.links,.meta,.heading,.control,.sort,.switch,.foot,.pick,.rankhead,.numbers,.rankline{display:flex;align-items:center}
+.top,.logo,.links,.meta,.heading,.control,.sort,.switch,.foot,.rankhead,.numbers,.rankline{display:flex;align-items:center}
 .top,.heading,.foot,.rankhead,.rankline{justify-content:space-between}
 .top{height:79px;gap:32px}
 .logo{gap:10px;white-space:nowrap;font:700 30px/1 Georgia,serif;letter-spacing:-1.7px}
@@ -97,8 +97,6 @@ td.tags{font-size:15px;color:var(--gray)}
 td.num,th.num{text-align:right;white-space:nowrap;width:10%}
 td.score{font-weight:700;font-size:19px;color:var(--pine)}
 tbody tr:hover{background:#edf3ec}
-.pick{gap:18px}
-.pick b{font-size:16px;font-weight:500;color:var(--gray)}
 .control{gap:10px}
 .control button{border:1px solid #bbcac1;background:none}
 .control label{color:var(--gray)}
@@ -117,7 +115,7 @@ tbody tr:hover{background:#edf3ec}
  .feature h1{font-size:49px}.meta{font-size:15px;gap:12px}
  .graphs,.browse{gap:4%}.numbers{gap:12px}.numbers div{gap:7px}.numbers dt{font-size:15px}
  .rankhead{padding-block:19px}.rankhead h1{font-size:32px}.sort{gap:14px}
- .pick{gap:13px}.control{gap:7px}.control button{width:32px;height:32px}
+ .control{gap:7px}.control button{width:32px;height:32px}
  th,td{padding:9px 7px}td.title em{margin-left:7px}td.tags{font-size:14px}
  #items td.title{font-size:18px}#items td{padding-block:13px}
 }
@@ -130,7 +128,7 @@ tbody tr:hover{background:#edf3ec}
  .numbers div{justify-content:flex-start;gap:8px}.numbers dd{font-size:26px}.numbers dt{font-size:14px}
  .graphs,.browse{grid-template-columns:1fr;gap:24px;padding-block:20px}.wide #genres{grid-template-rows:none;grid-template-columns:1fr;grid-auto-flow:row}
  .rankhead{align-items:start;flex-direction:column;gap:12px;padding-block:16px}
- .rankhead h1{font-size:29px}.control{width:100%;justify-content:flex-end;gap:12px}.pick{width:100%;justify-content:space-between}.pick b{font-size:15px}
+ .rankhead h1{font-size:29px}.control{width:100%;justify-content:flex-end;gap:12px}
  .sort{gap:23px}.sort button{font-size:15px;padding:3px 0}
  td.title em,#items td.title em{display:block;margin-left:0;font-size:14px}th,td,#items td{padding:10px 5px}
  td:first-child,th:first-child{width:29px}td:first-child{font-size:17px}
@@ -219,7 +217,7 @@ tbody tr:hover{background:#edf3ec}
 <div id="list"></div>
 </section>
 <section id="personal" hidden>
-<div class="rankhead"><div class="pick"><h1>推荐片单</h1><b id="profile"></b></div>
+<div class="rankhead"><h1>推荐片单</h1>
 <form class="control" id="selectUser"><button type="button" id="prev" aria-label="上一位用户"></button><label for="user">用户</label><input id="user" type="number" required step="1" min="1" inputmode="numeric"><button type="submit" id="show" aria-label="查看片单">查看</button><button type="button" id="next" aria-label="下一位用户"></button></form></div>
 <div id="items" aria-live="polite"></div>
 </section>
@@ -458,7 +456,6 @@ function show(i){
  const user=users[current]
  $('user').value=user.userId
  $('user').setCustomValidity('')
- $('profile').textContent=`用户${user.userId}已评${num(user.count)}部`
  $('items').innerHTML=table(user.items,true)
  enterRows('personal')
 }
