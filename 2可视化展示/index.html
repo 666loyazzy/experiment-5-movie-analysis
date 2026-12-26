@@ -145,6 +145,47 @@ tbody tr:hover{background:#edf3ec}
  .logo{font-size:22px}.rankline span{font-size:16px}.rankline em{font-size:14px}
 }
 @media(max-width:360px){.links{gap:9px}.logo svg{display:none}.control{gap:7px}#items th.num{font-size:13px}.feature{max-width:62%}.feature h1{font-size:23px}.feature .en{font-size:14px}.meta{gap:6px;font-size:13px}.numbers dd{font-size:21px}}
+@keyframes driftFeather{
+ 0%,100%{transform:translate(0,0) rotate(0)}
+ 32%{transform:translate(-19px,11px) rotate(-8deg)}
+ 72%{transform:translate(9px,-7px) rotate(6deg)}
+}
+@keyframes clouds{to{transform:translateX(-34px)}}
+@keyframes beam{to{transform:rotate(8deg)}}
+@keyframes rain{0%{opacity:0;transform:translate(24px,-48px)}22%,78%{opacity:.85}100%{opacity:0;transform:translate(-24px,48px)}}
+@keyframes drive{to{transform:translate(-18px,1px)}}
+@keyframes lane{to{stroke-dashoffset:-172}}
+@keyframes reveal{from{opacity:0;transform:translateY(12px)}}
+@keyframes verticalBar{from{transform:scaleY(0)}}
+@keyframes horizontalBar{from{transform:scaleX(0)}}
+@keyframes trace{from{stroke-dashoffset:1}}
+@keyframes showInk{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ .feather{transform-origin:583px 118px;animation:driftFeather 9s ease-in-out infinite}
+ .clouds{animation:clouds 17s ease-in-out infinite alternate}
+ .beam{transform-origin:1037px 77px;animation:beam 5s ease-in-out infinite alternate}
+ .rain{animation:rain 1.2s linear infinite}.rain.second{animation-delay:-.6s}
+ .car{animation:drive 4.5s ease-in-out infinite alternate}
+ .lane{animation:lane 1.4s linear infinite}
+ .feature>*{animation:reveal .48s cubic-bezier(.2,.7,.25,1) both}
+ .feature .en{animation-delay:55ms}.feature .meta{animation-delay:100ms}
+ .links button[aria-current]:after{animation:horizontalBar .25s ease-out}
+ .rankhead,.numbers div,.graphs article,.browse article,#preview li{animation:reveal .42s ease-out both}
+ .numbers div:nth-child(2){animation-delay:45ms}.numbers div:nth-child(3){animation-delay:90ms}.numbers div:nth-child(4){animation-delay:135ms}
+ #ratings rect{transform-box:fill-box;transform-origin:bottom;animation:verticalBar .48s cubic-bezier(.2,.72,.24,1) both;animation-delay:calc(var(--i)*35ms)}
+ #ratings .val{animation:showInk .27s ease-out both;animation-delay:calc(240ms + var(--i)*35ms)}
+ #years polyline{stroke-dasharray:1;animation:trace .9s cubic-bezier(.28,.62,.42,1) both}
+ #years polygon{animation:showInk .65s .24s both}
+ #years circle{animation:showInk .25s ease-out both;animation-delay:calc(var(--i)*24ms)}
+ .track i{transform-origin:left;animation:horizontalBar .54s cubic-bezier(.16,.8,.3,1) both;animation-delay:calc(var(--i)*18ms)}
+ .round,.control button{transition:transform .2s ease,background-color .22s,color .22s}
+ .round:hover,.control button:hover{transform:translateY(-2px)}
+ .round:active,.control button:active{transform:scale(.93)}
+ .link svg,.upload svg{transition:transform .22s ease}
+ #more:hover svg{transform:translateX(3px)}
+ .upload:hover svg{transform:rotate(-8deg)}
+ tbody tr{transition:background-color .15s}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -212,6 +253,15 @@ const titles={
  "American Beauty (1999)":"美国丽人"
 }
 let data,current=0,film=0
+const motion=matchMedia('(prefers-reduced-motion: no-preference)')
+motion.onchange=()=>{if(!motion.matches)document.getAnimations().forEach(a=>a.cancel())}
+const timing={duration:460,easing:'cubic-bezier(.19,.72,.26,1)'}
+function enterRows(id){
+ if(!motion.matches||$(id).hidden)return
+ $(id).querySelectorAll('tbody tr').forEach((tr,i)=>{
+  tr.animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{...timing,fill:'backwards',delay:i*22})
+ })
+}
 const arrow=(d='M4 12h16m-7-7 7 7-7 7')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`
 $('prev').innerHTML=$('back').innerHTML=arrow('M15 5l-7 7 7 7')
 $('next').innerHTML=$('forward').innerHTML=arrow('M9 5l7 7-7 7')
@@ -224,6 +274,7 @@ function go(id){
   else tab.removeAttribute('aria-current')
  }
  for(const s of document.querySelectorAll('main section'))s.hidden=s.id!==id
+ if(id!=='overview')enterRows(id)
  $('tip').hidden=true
  window.scrollTo(0,0)
 }
@@ -239,8 +290,23 @@ function feature(i){
  const m=data.popular[film],{name,en,year}=filmName(m)
  const art=Object.keys(titles).indexOf(m.title)
  $('cover').dataset.film=art
- $('cover').querySelector('svg.art')?.remove()
- if(art>=0&&art<3)$('cover').insertAdjacentHTML('afterbegin',poster(art))
+ const cover=$('cover')
+ cover.querySelector('.previous')?.remove()
+ const old=cover.querySelector('.art')
+ if(old&&motion.matches&&art>=0&&art<3){
+  old.classList.add('previous')
+  for(const def of old.querySelectorAll('defs [id]')){
+   const id=def.id
+   def.id='old-'+id
+   for(const el of old.querySelectorAll(`[fill="url(#${id})"],[filter="url(#${id})"]`))el.setAttribute(el.hasAttribute('filter')?'filter':'fill',`url(#old-${id})`)
+  }
+  const fade=old.animate([{opacity:1},{opacity:0}],timing)
+  fade.onfinish=fade.oncancel=()=>old.remove()
+ }else old?.remove()
+ if(art>=0&&art<3){
+  cover.insertAdjacentHTML('afterbegin',poster(art))
+  if(old&&motion.matches)cover.firstElementChild.animate([{transform:'scale(1.035)'},{transform:'scale(1)'}],timing)
+ }
  $('feature').innerHTML=`<h1>${name}</h1><div class="en" lang="en">${en}</div><div class="meta"><b><span class="star">★</span>${m.average.toFixed(2)}</b><i></i>${year}<i></i>${num(m.count)}次评分</div>`
 }
 $('back').onclick=()=>feature(film-1)
@@ -259,7 +325,7 @@ function poster(film){
  const bush=(x,y,r,c)=>dot(x,y,r,c)+repeat(21,()=>{const a=rand()*6.28;return dot(Math.round(x+Math.sin(a)*r),Math.round(y+Math.cos(a)*r),Math.round(r*(.09+rand()*.3)),c)})
  let s=path('M0 0h1200v295H0Z','url(#sky)')
  if(film===0){
-  s+=cloud(480,124,.82)+cloud(765,103,1.1)+cloud(279,183,.5)
+  s+=`<g class="clouds">`+cloud(480,124,.82)+cloud(765,103,1.1)+cloud(279,183,.5)+`</g>`
   s+=path('M0 211Q228 201 415 162T650 155Q766 114 851 156T1123 134L1200 192V295H0Z','#7bafa0')
   s+=path('M0 219Q355 198 448 184T673 181Q788 156 910 172L1200 121V295H0Z','#477f6f')
   s+=repeat(62,i=>dot(i*20,179+Math.round(9*Math.sin(i*.24)),8+Math.round(rand()*12),'#477f6f'))
@@ -287,18 +353,18 @@ function poster(film){
   s+=`<g transform="translate(174 28)">`+stroke('M29 2v-8h19v8','#562e23',4)+path('M0 1h70l8 3v33H7L0 32Z','#51271f')+path('M7 4h70v32H7Z','#aa562d')+path('M0 1h70l8 3H7Z','#f6b662')+path('M18 1h6l5 3v33h-6V4ZM50 1h6l5 3v33h-6V4Z','#60301f')+path('M23 14h6v6h-6ZM55 14h6v6h-6Z','#f3cb81')+`</g></g>`
   s+=path('M0 287Q256 231 507 270L783 295H0ZM747 295Q1025 226 1200 239V295Z','#396943')
   s+=repeat(148,i=>{let x=785+Math.round(rand()*415),y=297-Math.round((x-785)*.12);return path(`M${x} ${y}l${Math.round(rand()*20)-12} -${Math.round(rand()*17)+3}l9 25Z`,i%3?'#2a5637':'#72984e')})
-  s+=`<g transform="translate(568 116) rotate(-29)">`+path('M0 6Q41-41 107-5Q70-10 50 2L44-3L46 3L16 8Z','#fffef1')+path('M0 6Q44-15 107-5Q86 5 58 9L62 4L53 10Q20 15 0 6','#ecf4e9')+stroke('M-28 23Q25-16 107-5','#fffef8',2.7)+`</g>`
+  s+=`<g class="feather"><g transform="translate(568 116) rotate(-29)">`+path('M0 6Q41-41 107-5Q70-10 50 2L44-3L46 3L16 8Z','#fffef1')+path('M0 6Q44-15 107-5Q86 5 58 9L62 4L53 10Q20 15 0 6','#ecf4e9')+stroke('M-28 23Q25-16 107-5','#fffef8',2.7)+`</g></g>`
  }else if(film===1){
   s+=dot(786,97,48,'#ffe5a6')
   s+=path('M0 239L642 157L772 196L1102 143L1200 192V295H0Z','#334960')
   s+=path('M0 244L725 210L836 217L1200 183V295H0Z','#162737')
-  s+=path('M1037 77L473 108L494 250Z','#ffedc8','opacity=".32"')
+  s+=path('M1037 77L473 108L494 250Z','#ffedc8','class="beam" opacity=".32"')
   s+=path('M943 295L999 99H1067L1121 295Z','#0b1d2a')
   s+=path('M967 50L1029 24L1101 50V61H967ZM978 61H1088V95H978ZM955 92H1110V104H955Z','#10222d')
   s+=repeat(6,i=>path(`M${984+i*17} 64h12v23h-12Z`,i<4?'#ffce7c':'#947857'))
   s+=stroke('M1031 0v29M958 94V79h149v13','#0b1d2a',3)
   s+=path('M600 295V234L884 188V295Z','#0a1b26')+repeat(9,i=>path(`M${625+30*i} ${242-4*i}h8v22h-8Z`,i%3?'#e8b16e':'#425569'))
-  s+=repeat(148,()=>{const x=Math.round(rand()*1200),y=Math.round(rand()*295);return stroke(`M${x} ${y}l-7 14`,'#f2f7ff38')})
+  s+=repeat(2,i=>`<g class="rain ${i?'second':''}">`+repeat(74,()=>{const x=Math.round(rand()*1200),y=Math.round(rand()*295);return stroke(`M${x} ${y}l-7 14`,'#f2f7ff4d')})+`</g>`)
   s+=repeat(7,i=>stroke(`M${667+i*31} ${67+Math.round(30*Math.sin(i))}q7-2 11 5q4-10 13-9`,'#081f2d',2.7))
  }else{
   s+=dot(867,120,96,'#ffe99c')+repeat(6,i=>path(`M746 ${134+i*13}h230v${2+i}H746Z`,'#ffa05d'))
@@ -306,11 +372,11 @@ function poster(film){
   s+=path('M0 295V229L1200 176V295Z','#421f29')
   const palm=(x,y,scale)=>`<g transform="translate(${x} ${y}) scale(${scale})">`+path('M-3 0Q-12 118 7 190H21Q-6 92 1 0Z','#342028')+repeat(8,i=>path('M0 0Q-34-40-81-3L-57-10L-64-3L-35-10L-42-4Q-13-9 0 0Z','#342028',`transform="rotate(${i*38-57})"`))+`</g>`
   s+=palm(1059,47,.97)+palm(1156,95,.68)+palm(676,130,.59)
-  s+=path('M618 247L645 201L744 188L801 151L908 146L969 183L1049 199L1058 242Z','#7e2020')
+  s+=`<g class="car">`+path('M618 247L645 201L744 188L801 151L908 146L969 183L1049 199L1058 242Z','#7e2020')
   s+=path('M751 188L803 151L906 147L969 183Z','#2b1c28')+stroke('M647 201L751 188L803 151L906 147L969 183L1043 197M874 151L879 186M621 240L1057 231','#ffd998',5)
   s+=path('M639 211L1010 188L1035 199L623 225Z','#db4623')
-  s+=repeat(2,i=>dot(724+i*251,237,34,'#271c25')+dot(724+i*251,237,19,'#dba767')+dot(724+i*251,237,12,'#593231'))
-  s+=stroke('M524 295L1042 266','#f69954',4)
+  s+=repeat(2,i=>dot(724+i*251,237,34,'#271c25')+dot(724+i*251,237,19,'#dba767')+dot(724+i*251,237,12,'#593231'))+`</g>`
+  s+=path('M500 298L1200 258','none','stroke="#f69954" stroke-width="4" stroke-dasharray="122 50" class="lane"')
  }
  const veil=`<linearGradient id="veil"><stop stop-color="${wash}"/><stop offset=".33" stop-color="${wash}" stop-opacity=".86"/><stop offset=".59" stop-color="${wash}" stop-opacity="0"/></linearGradient>`
  return `<svg class="art" viewBox="0 0 1200 295" preserveAspectRatio="none" aria-hidden="true"><defs>${grad('sky',...sky)}${veil}<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter></defs>${s}<rect width="1200" height="295" fill="url(#veil)"/><rect width="100%" height="100%" filter="url(#grain)" opacity=".13" style="mix-blend-mode:multiply"/></svg>`
@@ -323,7 +389,7 @@ function charts(){
  const grid=[0,1,2,3].map(i=>`<path class="guide" d="M0 ${174-i*50}H510"/>`).join('')
  $('ratings').innerHTML=svg('单次评分分值与评分次数',grid+data.ratingCounts.map((d,i)=>{
    const x=i*51+25,y=174-d.count*150/max
-   return `<g tabindex="0" data-tip="${d.rating.toFixed(1)}分 · ${num(d.count)}条 · ${(100*d.count/data.meta.ratings).toFixed(2)}%"><rect x="${x-16}" y="${y}" width="32" height="${174-y}" rx="3" fill="${d.count===Math.max(...data.ratingCounts.map(s=>s.count))?'#d95528':'#19725c'}"/><text class="val" text-anchor="middle" x="${x}" y="${y-7}">${num(d.count)}</text><text text-anchor="middle" x="${x}" y="196">${d.rating.toFixed(1)}</text></g>`
+   return `<g style="--i:${i}" tabindex="0" data-tip="${d.rating.toFixed(1)}分 · ${num(d.count)}条 · ${(100*d.count/data.meta.ratings).toFixed(2)}%"><rect x="${x-16}" y="${y}" width="32" height="${174-y}" rx="3" fill="${d.count===Math.max(...data.ratingCounts.map(s=>s.count))?'#d95528':'#19725c'}"/><text class="val" text-anchor="middle" x="${x}" y="${y-7}">${num(d.count)}</text><text text-anchor="middle" x="${x}" y="196">${d.rating.toFixed(1)}</text></g>`
  }).join(''))
  const peak=Math.max(...data.years.map(d=>d.count))
  const scale=Math.ceil(peak/3000)*3000
@@ -332,9 +398,9 @@ function charts(){
  const ticks=[0,1,2,3].map(i=>`<path class="guide" d="M48 ${174-i*50}H489"/><text x="41" y="${178-i*50}" text-anchor="end">${num(i*scale/3)}</text>`).join('')
  const dots=points.map(([x,y],i)=>{
    const d=data.years[i]
-   return `<g tabindex="0" data-tip="${d.year}年 · ${num(d.count)}条"><circle cx="${x}" cy="${y}" r="${d.count===peak?5:3.4}" fill="${d.count===peak?'#d95528':'#126650'}"/>${d.count===peak?`<text x="${x}" y="${y-12}" class="val peak" text-anchor="middle">${d.year}年 · ${num(d.count)}</text>`:''}${(i%4===0&&points.length-i>3)||i===points.length-1?`<text x="${x}" y="196" text-anchor="middle">${d.year}</text>`:''}</g>`
+   return `<g style="--i:${i}" tabindex="0" data-tip="${d.year}年 · ${num(d.count)}条"><circle cx="${x}" cy="${y}" r="${d.count===peak?5:3.4}" fill="${d.count===peak?'#d95528':'#126650'}"/>${d.count===peak?`<text x="${x}" y="${y-12}" class="val peak" text-anchor="middle">${d.year}年 · ${num(d.count)}</text>`:''}${(i%4===0&&points.length-i>3)||i===points.length-1?`<text x="${x}" y="196" text-anchor="middle">${d.year}</text>`:''}</g>`
  }).join('')
- $('years').innerHTML=svg('各年收到的评分记录数',ticks+`<polygon points="48,174 ${line} 489,174" fill="#dcece0"/><polyline fill="none" stroke="#126650" stroke-width="2.6" points="${line}"/>`+dots)
+ $('years').innerHTML=svg('各年收到的评分记录数',ticks+`<polygon points="48,174 ${line} 489,174" fill="#dcece0"/><polyline pathLength="1" fill="none" stroke="#126650" stroke-width="2.6" points="${line}"/>`+dots)
 }
 
 const tip=$('tip')
@@ -356,7 +422,7 @@ function genres(expanded){
  $('allGenres').setAttribute('aria-expanded',expanded)
  $('typeBlock').classList.toggle('wide',expanded)
  $('shortlist').hidden=expanded
- $('genres').innerHTML=data.genres.slice(0,expanded?data.genres.length:7).map(g=>`<div class="tag"><span>${Object.hasOwn(chinese,g.genre)?chinese[g.genre]:esc(g.genre)}</span><div class="track"><i style="width:${100*g.count/data.genres[0].count}%"></i></div><b>${num(g.count)}</b></div>`).join('')
+ $('genres').innerHTML=data.genres.slice(0,expanded?data.genres.length:7).map((g,i)=>`<div class="tag" style="--i:${i}"><span>${Object.hasOwn(chinese,g.genre)?chinese[g.genre]:esc(g.genre)}</span><div class="track"><i style="width:${100*g.count/data.genres[0].count}%"></i></div><b>${num(g.count)}</b></div>`).join('')
 }
 $('allGenres').onclick=()=>genres($('shortlist').hidden===false)
 const rank=i=>String(i+1).padStart(2,'0')
@@ -372,8 +438,18 @@ function table(rows,personal){
  return `<table><thead><tr><th>#</th><th>电影</th><th class="tags">类型</th>${heads}</tr></thead><tbody>${body}</tbody></table>`
 }
 function popular(key){
+ const before=new Map()
+ if(motion.matches&&!$('popular').hidden){
+  for(const row of $('list').querySelectorAll('tbody tr'))before.set(row.cells[1].textContent,row.getBoundingClientRect().top)
+ }
  for(const btn of document.querySelectorAll('[data-sort]'))btn.setAttribute('aria-pressed',btn.dataset.sort===key)
  $('list').innerHTML=table([...data.popular].sort((a,b)=>b[key]-a[key]),false)
+ if(before.size){
+  for(const row of $('list').querySelectorAll('tbody tr')){
+   const dy=before.get(row.cells[1].textContent)-row.getBoundingClientRect().top
+   if(dy)row.animate([{transform:'translateY('+dy+'px)',opacity:.36},{transform:'translateY(0)',opacity:1}],timing)
+  }
+ }
 }
 for(const btn of document.querySelectorAll('[data-sort]'))btn.onclick=()=>popular(btn.dataset.sort)
 function show(i){
@@ -384,6 +460,7 @@ function show(i){
  $('user').setCustomValidity('')
  $('profile').textContent=`用户${user.userId} · 已评 ${num(user.count)} 部`
  $('items').innerHTML=table(user.items,true)
+ enterRows('personal')
 }
 $('selectUser').onsubmit=e=>{
  e.preventDefault()
